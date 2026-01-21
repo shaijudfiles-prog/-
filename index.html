@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מסע החקר: תכנית לימודים שכבה ה'</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #f5f5f4; /* stone-100 */
+        }
+
+        /* Chart Container Styling - MANDATORY Requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* max-w-xl equivalent */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e7e5e4; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a8a29e; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #78716c; 
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #d97706; /* amber-600 */
+            color: #d97706;
+            font-weight: 700;
+        }
+        
+        .tab-inactive {
+            border-bottom: 3px solid transparent;
+            color: #57534e; /* stone-600 */
+        }
+        
+        .tab-inactive:hover {
+            color: #d97706;
+            transition: color 0.3s ease;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (Stone) with Amber Accents for a calm, educational tone. -->
+    <!-- Application Structure Plan: A Dashboard/Tabs approach. The user navigates through the project lifecycle (Overview -> Lesson 1 -> Lesson 2 -> Lesson 3). This linear yet explorable structure mirrors the progression of the lessons while allowing the teacher/student to dive into specific tools (like the Topic Calculator or Slide Balance visualizer) without losing context. -->
+    <!-- Visualization & Content Choices: 
+         1. Overview: Timeline visual (HTML/CSS) to show the flow.
+         2. Lesson 1: "Topic Success Calculator" (Bar Chart) - Interactively demonstrates the criteria for a good topic (Interest, Specificity, Info).
+         3. Lesson 2: "Document Structure breakdown" (Doughnut Chart) - Visualizes the weight of each report section.
+         4. Lesson 3: "Slide Composition" (Pie Chart) - Contrasts a text-heavy slide vs a balanced slide to reinforce "Less is More".
+         All icons are Unicode emojis. No SVG tags used. No Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="text-stone-800 flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-stone-800">📘 פרויקט חקר והצגה</h1>
+                <p class="text-sm text-stone-500">תכנית שיעורים לשכבה ה' | חקר, עיבוד מידע, פרזנטציה</p>
+            </div>
+            <div class="hidden md:block text-right">
+                <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-amber-400">3 שיעורים</span>
+                <span class="bg-stone-100 text-stone-800 text-xs font-semibold px-2.5 py-0.5 rounded border border-stone-300">תוצר: מסמך + מצגת</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation (Tabs) -->
+    <nav class="bg-white shadow-sm mb-6">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex space-x-8 space-x-reverse overflow-x-auto">
+                <button onclick="switchTab('overview')" id="tab-overview" class="tab-active py-4 px-2 whitespace-nowrap">סריקה כללית</button>
+                <button onclick="switchTab('lesson1')" id="tab-lesson1" class="tab-inactive py-4 px-2 whitespace-nowrap">שיעור 1: החוקר המתחיל</button>
+                <button onclick="switchTab('lesson2')" id="tab-lesson2" class="tab-inactive py-4 px-2 whitespace-nowrap">שיעור 2: סדנת הכתיבה</button>
+                <button onclick="switchTab('lesson3')" id="tab-lesson3" class="tab-inactive py-4 px-2 whitespace-nowrap">שיעור 3: עולים לבמה</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 pb-12 w-full">
+
+        <!-- VIEW: OVERVIEW -->
+        <div id="view-overview" class="space-y-8 animate-fade-in">
+            <!-- Intro Section -->
+            <section class="bg-white rounded-lg shadow p-6 border-r-4 border-amber-500">
+                <h2 class="text-xl font-bold mb-4">מבט על הפרויקט</h2>
+                <p class="text-stone-600 mb-4 leading-relaxed">
+                    ברוכים הבאים למרכז השליטה של פרויקט החקר. מטרת האפליקציה הזו היא ללוות את המורה והתלמידים בתהליך של שלושה שיעורים: 
+                    החל מבחירת נושא אישי ומדויק מתוך שתי קטגוריות מרכזיות, דרך ניסוח שאלות ואיסוף מידע, ועד לייצוג המידע הסופי (מצגת).
+                    התהליך מותאם לשכבת כיתות ה' ומתמקד בכתיבה בשפה אישית.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <div class="bg-stone-50 p-4 rounded-lg text-center">
+                        <div class="text-3xl mb-2">🕵️</div>
+                        <h3 class="font-bold text-stone-700">שיעור 1</h3>
+                        <p class="text-sm text-stone-500">בחירת נושא, שאלות ומקורות</p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-lg text-center">
+                        <div class="text-3xl mb-2">📝</div>
+                        <h3 class="font-bold text-stone-700">שיעור 2</h3>
+                        <p class="text-sm text-stone-500">עיבוד מידע וכתיבה בשפה שלי</p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-lg text-center">
+                        <div class="text-3xl mb-2">🎤</div>
+                        <h3 class="font-bold text-stone-700">שיעור 3</h3>
+                        <p class="text-sm text-stone-500">ייצוג מידע והצגה (מצגת)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Goals Visualization -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="font-bold text-lg mb-4 text-stone-800 border-b pb-2">חלוקת זמן והשקעה</h3>
+                    <p class="text-sm text-stone-500 mb-4">כיצד נחלק את המאמץ לאורך שלושת המפגשים?</p>
+                    <div class="chart-container">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6 flex flex-col justify-center">
+                    <h3 class="font-bold text-lg mb-4 text-stone-800 border-b pb-2">תוצרים סופיים</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-2xl ml-3">📄</span>
+                            <div>
+                                <strong class="block text-stone-800">מסמך וורד מעוצב</strong>
+                                <span class="text-sm text-stone-500">כולל כותרות, פסקאות, תמונה ומקורות. כתוב במילים שלכם.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl ml-3">📊</span>
+                            <div>
+                                <strong class="block text-stone-800">מצגת מלווה</strong>
+                                <span class="text-sm text-stone-500">7 שקופיות, מעט מלל, הרבה ויזואליזציה.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW: LESSON 1 -->
+        <div id="view-lesson1" class="hidden space-y-8 animate-fade-in">
+            <section class="bg-amber-50 rounded-lg p-6 border border-amber-200">
+                <h2 class="text-2xl font-bold text-amber-800 mb-2">שיעור 1: בחירת נושא והגדרת מטרה</h2>
+                <p class="text-stone-700 font-bold mb-3">נושאי החקר המותרים:</p>
+                <ul class="list-disc list-inside text-stone-700 pr-4 space-y-1 mb-4">
+                    <li>🌍 **מקומות**: מקום מיוחד בארץ, בעולם או בחלל (למשל: ירח, החומה הסינית, מכתש רמון).</li>
+                    <li>🦁 **בעלי חיים**: חיה שאני רוצה לחקור (למשל: דוב קוטב, נחש, דולפין).</li>
+                </ul>
+                <p class="text-stone-700">
+                    האתגר הוא לבחור נושא **ממוקד** מתוך אחת הקטגוריות. אם הנושא שבחרתם אינו קשור לאף קטגוריה, יש לבקש אישור מיוחד. המטרה: לצאת עם נושא סופי, 3 קישורים רלוונטיים, ורשימת שאלות.
+                </p>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Interactive Tool: Topic Validator -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="font-bold text-lg mb-4 flex items-center">
+                        <span class="text-xl ml-2">🧮</span> מחשבון ציון נושא
+                    </h3>
+                    <p class="text-sm text-stone-500 mb-6">הזיזו את הסרגלים כדי לראות האם הנושא שלכם מתאים לפרויקט.</p>
+                    
+                    <div class="space-y-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1">כמה הנושא מעניין אותך? (עניין אישי)</label>
+                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600" id="slider-interest" oninput="updateTopicChart()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1">האם הנושא ממוקד? (לא כללי מדי)</label>
+                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600" id="slider-specific" oninput="updateTopicChart()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1">זמינות מידע (האם קל למצוא?)</label>
+                            <input type="range" min="1" max="10" value="5" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600" id="slider-info" oninput="updateTopicChart()">
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="topicChart"></canvas>
+                    </div>
+                    <p id="topic-feedback" class="text-center font-bold mt-4 text-stone-700"></p>
+                </div>
+
+                <!-- Content: Focus on Goals (Grade 5) -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="font-bold text-lg mb-4 text-stone-800 flex items-center">
+                            <span class="text-xl ml-2">❓</span> מה אני רוצה לדעת? (שאלות חקר)
+                        </h3>
+                        <p class="text-sm text-stone-600 mb-4">
+                            לאחר שבחרתם את הנושא, כתבו 3-5 שאלות ספציפיות שהייתם רוצים למצוא עליהן תשובה. זה יעזור לכם להתמקד בחיפוש.
+                        </p>
+                        <div class="bg-stone-100 p-4 rounded border border-stone-200 text-sm">
+                            <p class="font-bold text-amber-700 mb-1">דוגמה (על דוב קוטב):</p>
+                            <ul class="list-disc list-inside pr-4 space-y-1 text-stone-700">
+                                <li>מה דוב קוטב אוכל בחורף?</li>
+                                <li>איך הפרווה שלו מחממת אותו?</li>
+                                <li>כמה זמן הוא חי בטבע?</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="font-bold text-lg mb-4 text-stone-800 flex items-center">
+                            <span class="text-xl ml-2">🔗</span> הערכת מקורות ואיסוף קישורים
+                        </h3>
+                        <p class="text-sm text-stone-600 mb-4">
+                            כדי לדעת אם מקור מידע טוב, שאלו: 1. מי כתב את זה? 2. מתי נכתב? 3. האם זה נראה רציני?
+                            העתיקו את הקישור לאתרים הרלוונטיים ישירות למסמך ה-Word שלכם (כטיוטה).
+                        </p>
+                        <ul class="space-y-3">
+                            <li class="flex items-center justify-between p-2 bg-green-50 rounded border border-green-100">
+                                <span>✅ אתר בית ספר/מוזיאון (רשמי)</span>
+                                <span class="text-green-700 font-bold text-sm">אמין</span>
+                            </li>
+                            <li class="flex items-center justify-between p-2 bg-yellow-50 rounded border border-yellow-100">
+                                <span>⚠️ ויקיפדיה/אתר כללי</span>
+                                <span class="text-yellow-700 font-bold text-sm">להתחיל בזה, אבל לבדוק שוב!</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: LESSON 2 -->
+        <div id="view-lesson2" class="hidden space-y-8 animate-fade-in">
+            <section class="bg-white rounded-lg shadow p-6 border-t-4 border-blue-500">
+                <h2 class="text-2xl font-bold text-stone-800 mb-2">שיעור 2: עיבוד מידע וכתיבה בשפה שלי</h2>
+                <p class="text-stone-600">
+                    זה השלב המרכזי: הופכים את המידע שמצאנו (אתרי אינטרנט) לתוכן כתוב.
+                    הכלל החשוב ביותר: **כתיבה בשפה שלי!** קוראים, מבינים, וכותבים את התשובות לשאלות החקר **במילים שלנו**. אסור להעתיק ולהדביק.
+                </p>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Structure Chart -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="font-bold text-lg mb-4 text-stone-800">מבנה המסמך המושלם</h3>
+                    <p class="text-sm text-stone-500 mb-4">חלוקת הנפח במסמך החקר. שימו לב שגוף העבודה הוא העיקר.</p>
+                    <div class="chart-container">
+                        <canvas id="docStructureChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Word Skills Checklist -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="font-bold text-lg mb-4 text-stone-800">ארגז כלים ל-Word</h3>
+                    <div class="space-y-4">
+                        <div class="p-3 bg-stone-50 rounded border-r-4 border-stone-400 hover:bg-stone-100 transition cursor-help group">
+                            <h4 class="font-bold">1. איסוף קישורים (המקורות שלי)</h4>
+                            <p class="text-sm text-stone-600 mt-1">לוודא שכל הקישורים לאתרים רשמיים נמצאים ברשימה בסוף המסמך.</p>
+                        </div>
+                        <div class="p-3 bg-stone-50 rounded border-r-4 border-stone-400 hover:bg-stone-100 transition cursor-help group">
+                            <h4 class="font-bold">2. לכתוב בשפה שלי</h4>
+                            <p class="text-sm text-stone-600 mt-1">לקרוא את המידע ולסכם אותו מחדש, בלי העתק-הדבק!</p>
+                        </div>
+                        <div class="p-3 bg-stone-50 rounded border-r-4 border-stone-400 hover:bg-stone-100 transition cursor-help group">
+                            <h4 class="font-bold">3. הוספת תמונה</h4>
+                            <p class="text-sm text-stone-600 mt-1">מותר להוסיף תמונה אחת או שתיים (רק תמונה שקשורה לנושא).</p>
+                        </div>
+                        <div class="p-3 bg-stone-50 rounded border-r-4 border-stone-400 hover:bg-stone-100 transition cursor-help group">
+                            <h4 class="font-bold">4. פונט גדול וקריא</h4>
+                            <p class="text-sm text-stone-600 mt-1">לוודא שהכתיבה בפונט גדול וקל לקריאה, כמו David 14.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: LESSON 3 -->
+        <div id="view-lesson3" class="hidden space-y-8 animate-fade-in">
+            <section class="bg-white rounded-lg shadow p-6 border-t-4 border-purple-500">
+                <h2 class="text-2xl font-bold text-stone-800 mb-2">שיעור 3: ייצוג המידע (המצגת)</h2>
+                <p class="text-stone-600">
+                    הופכים את המסמך למצגת. הכלל המנחה: **"פחות זה יותר"**.
+                    המצגת לא מחליפה את הדובר, היא רק תומכת בו.
+                </p>
+            </section>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Slide Balance Interactive -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="font-bold text-lg mb-2 text-stone-800">איזון בשקופית</h3>
+                    <p class="text-sm text-stone-500 mb-4">לחצו על הכפתורים כדי לראות את ההבדל בין שקופית טובה לרעה.</p>
+                    
+                    <div class="flex space-x-4 space-x-reverse mb-4">
+                        <button onclick="updateSlideChart('bad')" class="px-4 py-2 bg-red-100 text-red-700 rounded hover:bg-red-200 font-bold text-sm">שקופית עמוסה (רע)</button>
+                        <button onclick="updateSlideChart('good')" class="px-4 py-2 bg-green-100 text-green-700 rounded hover:bg-green-200 font-bold text-sm">שקופית מאוזנת (טוב)</button>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="slideBalanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Slide Structure Map -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="font-bold text-lg mb-4 text-stone-800">מפת המצגת (7 שקופיות)</h3>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="flex items-center p-2 bg-purple-50 rounded border border-purple-100">
+                            <span class="font-bold text-purple-800 w-8">1</span>
+                            <span class="text-sm text-purple-900">כותרת + שם התלמיד + תמונה יפה</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-purple-50 rounded border border-purple-100">
+                            <span class="font-bold text-purple-800 w-8">2</span>
+                            <span class="text-sm text-purple-900">מבוא: שאלת החקר (מה אני הולך לספר?)</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-white rounded border border-stone-200 border-dashed">
+                            <span class="font-bold text-stone-400 w-8">3-5</span>
+                            <span class="text-sm text-stone-600">גוף המצגת: נקודות עיקריות + תמונות (לא פסקאות!)</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-purple-50 rounded border border-purple-100">
+                            <span class="font-bold text-purple-800 w-8">6</span>
+                            <span class="text-sm text-purple-900">סיכום ומסקנות (מה למדתי חדש?)</span>
+                        </div>
+                        <div class="flex items-center p-2 bg-purple-50 rounded border border-purple-100">
+                            <span class="font-bold text-purple-800 w-8">7</span>
+                            <span class="text-sm text-purple-900">תודה רבה + מקורות</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-800 text-stone-400 py-6 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 text-center text-sm">
+            <p>© כלי עזר לתכנון שיעורים - שכבה ה'</p>
+            <p class="mt-2 text-stone-600">פותח כחלק מהדגמה טכנולוגית חינוכית</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        let currentTab = 'overview';
+        let charts = {}; // Store chart instances
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            initOverviewChart();
+            initTopicChart();
+            initDocStructureChart();
+            initSlideBalanceChart(); // Initialize with 'good' default
+        });
+
+        // Navigation Logic
+        function switchTab(tabId) {
+            // Update UI State
+            document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            
+            // Update Tab Styles
+            document.querySelectorAll('[id^="tab-"]').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('tab-inactive');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('tab-inactive');
+            document.getElementById(`tab-${tabId}`).classList.add('tab-active');
+
+            currentTab = tabId;
+
+            // Trigger chart resize/update if needed for responsiveness
+            if(charts[tabId]) {
+                charts[tabId].resize();
+            }
+        }
+
+        // --- CHART IMPLEMENTATIONS ---
+
+        // 1. Overview Chart (Bar/Pie) - Time Distribution
+        function initOverviewChart() {
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            charts['overview'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['שיעור 1', 'שיעור 2', 'שיעור 3'],
+                    datasets: [{
+                        label: 'רמת אנרגיה נדרשת (1-10)',
+                        data: [7, 9, 6], // Conceptual data
+                        backgroundColor: ['#d97706', '#3b82f6', '#9333ea'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const tips = [
+                                        'התמקדות בבחירה, שאלות ומקורות',
+                                        'כתיבה מרוכזת ועיבוד מידע',
+                                        'יצירתיות ועיצוב ויזואלי'
+                                    ];
+                                    return tips[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 10, title: { display: true, text: 'מאמץ קוגניטיבי' } }
+                    }
+                }
+            });
+        }
+
+        // 2. Topic Calculator Chart (Dynamic Bar)
+        function initTopicChart() {
+            const ctx = document.getElementById('topicChart').getContext('2d');
+            charts['lesson1'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['פוטנציאל הצלחה'],
+                    datasets: [{
+                        label: 'ציון נושא',
+                        data: [50],
+                        backgroundColor: '#fbbf24',
+                        borderRadius: 10,
+                        barThickness: 40
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { min: 0, max: 100 }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+            updateTopicChart(); // Run logic once
+        }
+
+        function updateTopicChart() {
+            const interest = parseInt(document.getElementById('slider-interest').value);
+            const specific = parseInt(document.getElementById('slider-specific').value);
+            const info = parseInt(document.getElementById('slider-info').value);
+            
+            // Formula: Specificity is key. Interest keeps you going. Info is mandatory.
+            // If info is low, score crashes.
+            let score = (interest * 2) + (specific * 5) + (info * 3);
+            
+            // Adjust label and color based on score (Max score 100)
+            let color = '#ef4444'; // red
+            let feedback = "הנושא כנראה קשה מדי או לא ממוקד.";
+            
+            if (score > 50) { color = '#f59e0b'; feedback = "התחלה טובה, אולי כדאי למקד עוד קצת."; } // yellow
+            if (score > 75) { color = '#22c55e'; feedback = "נושא מצוין! צאו לדרך."; } // green
+
+            // Update Chart
+            charts['lesson1'].data.datasets[0].data = [score];
+            charts['lesson1'].data.datasets[0].backgroundColor = color;
+            charts['lesson1'].update();
+            
+            document.getElementById('topic-feedback').innerText = `ציון משוקלל: ${score}/100 - ${feedback}`;
+        }
+
+        // 3. Document Structure Chart (Doughnut)
+        function initDocStructureChart() {
+            const ctx = document.getElementById('docStructureChart').getContext('2d');
+            charts['lesson2'] = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['הקדמה (מה בחרתי)', 'תשובות לשאלות (גוף העבודה)', 'סיכום והפתעה', 'מקורות (קישורים)'],
+                    datasets: [{
+                        data: [15, 65, 10, 10], // Simplified structure for Grade 5
+                        backgroundColor: ['#a8a29e', '#3b82f6', '#d97706', '#e7e5e4'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = [
+                                        'מציגים את הנושא שבחרתי',
+                                        'התשובות לכל שאלות החקר שלי',
+                                        'משפט סיכום, עובדה מפתיעה, ומה למדתי',
+                                        'הקישורים לאתרים שהערכתי'
+                                    ];
+                                    return labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. Slide Balance Chart (Pie) - Two modes
+        function initSlideBalanceChart() {
+            const ctx = document.getElementById('slideBalanceChart').getContext('2d');
+            charts['lesson3'] = new Chart(ctx, {
+                type: 'pie',
+                data: getSlideData('good'),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'הרכב שקופית מומלץ' },
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function getSlideData(type) {
+            if (type === 'good') {
+                return {
+                    labels: ['טקסט (נקודות)', 'תמונות/ויזואליה', 'שטח ריק (אוויר)', 'כותרת'],
+                    datasets: [{
+                        data: [20, 50, 20, 10],
+                        backgroundColor: ['#60a5fa', '#34d399', '#f3f4f6', '#1e3a8a']
+                    }]
+                };
+            } else {
+                return {
+                    labels: ['טקסט (פסקאות ארוכות)', 'תמונות', 'שטח ריק', 'כותרת'],
+                    datasets: [{
+                        data: [85, 5, 0, 10],
+                        backgroundColor: ['#ef4444', '#34d399', '#f3f4f6', '#1e3a8a']
+                    }]
+                };
+            }
+        }
+
+        function updateSlideChart(type) {
+            charts['lesson3'].data = getSlideData(type);
+            charts['lesson3'].options.plugins.title.text = type === 'good' ? 'הרכב שקופית מומלץ (נעים לעין)' : 'שקופית עמוסה (הקהל נרדם)';
+            charts['lesson3'].update();
+        }
+
+    </script>
+</body>
+</html>
